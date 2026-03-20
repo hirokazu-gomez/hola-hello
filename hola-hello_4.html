@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hola Hello! 🌍</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Noto+Sans+JP:wght@700;900&family=Noto+Color+Emoji&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Nunito',sans-serif;background:#f0f2f8;min-height:100vh;overflow:hidden}
+
+/* 絵文字を Noto Color Emoji で統一 → PC/Mac/Windows で同じ見た目 */
+.emoji{font-family:'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji',sans-serif}
+
+@keyframes popIn    {from{opacity:0;transform:scale(.65)}to{opacity:1;transform:scale(1)}}
+@keyframes wordPop  {from{opacity:0;transform:translateY(8px)scale(.8)}to{opacity:1;transform:translateY(0)scale(1)}}
+@keyframes starBurst{0%{transform:scale(1)rotate(0)}50%{transform:scale(1.8)rotate(24deg)}100%{transform:scale(1)rotate(0)}}
+@keyframes fadeSlide{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+/* ═══ GENRE SELECT ═══ */
+#screen-top{
+  min-height:100vh;overflow-y:auto;
+  background:linear-gradient(145deg,#1a1060 0%,#0e7a6e 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:40px 24px;
+}
+.top-logo {font-size:52px;margin-bottom:6px}
+.top-title{color:#fff;font-size:40px;font-weight:900;letter-spacing:-1px;margin-bottom:4px}
+.top-sub  {color:rgba(255,255,255,.6);font-size:14px;margin-bottom:44px;text-align:center;line-height:1.8}
+.genre-grid{display:flex;gap:20px;flex-wrap:wrap;justify-content:center;width:100%;max-width:700px}
+.genre-card{
+  background:#fff;border-radius:24px;padding:26px 24px;
+  cursor:default;flex:1;min-width:260px;max-width:310px;
+  box-shadow:0 10px 36px rgba(0,0,0,.18);
+  position:relative;overflow:hidden;animation:fadeSlide .4s ease both;
+}
+.genre-card:nth-child(2){animation-delay:.08s}
+.gc-bar {position:absolute;top:0;left:0;right:0;height:6px;border-radius:24px 24px 0 0}
+.gc-icon{font-size:40px;margin-bottom:10px}
+.gc-name{font-size:20px;font-weight:900;margin-bottom:2px}
+.gc-cnt {font-size:12px;color:#bbb;margin-bottom:14px}
+.prog-label{display:flex;justify-content:space-between;font-size:12px;font-weight:800;margin-bottom:5px}
+.prog-bg  {height:10px;background:#f0f0f0;border-radius:99px;overflow:hidden;margin-bottom:10px}
+.prog-fill{height:100%;border-radius:99px;transition:width .6s cubic-bezier(.4,0,.2,1)}
+.start-btn{
+  width:100%;border:none;border-radius:14px;padding:13px 0;
+  font-size:15px;font-weight:900;cursor:pointer;
+  font-family:'Nunito',sans-serif;transition:all .18s;
+  margin-top:14px;letter-spacing:.5px;
+}
+.start-btn:hover{opacity:.88;transform:scale(1.02)}
+
+/* ═══ CARD SCREEN ═══ */
+#screen-card{height:100vh;display:none;flex-direction:column;overflow:hidden}
+
+#topbar{
+  flex-shrink:0;height:52px;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 20px;transition:background .35s;
+  box-shadow:0 2px 12px rgba(0,0,0,.18);z-index:10;
+}
+#topbar-left {display:flex;align-items:center;gap:10px}
+#btn-back    {background:rgba(255,255,255,.22);border:none;border-radius:9px;color:#fff;font-weight:800;font-size:12px;padding:5px 13px;cursor:pointer;font-family:'Nunito',sans-serif}
+#topbar-genre{color:#fff;font-size:15px;font-weight:900}
+#topbar-mode {color:rgba(255,255,255,.7);font-size:12px;font-weight:700}
+#topbar-stars{background:rgba(255,255,255,.2);border-radius:9px;padding:4px 14px;color:#fff;font-weight:800;font-size:13px}
+
+#jp-bar{flex-shrink:0;text-align:center;padding:12px 16px 8px;transition:background .35s}
+#jp-badge{display:inline-block;color:#fff;border-radius:99px;padding:3px 16px;font-size:10px;font-weight:800;letter-spacing:2px;margin-bottom:5px;transition:background .35s}
+#jp-word {font-size:clamp(26px,3.8vw,42px);font-weight:900;color:#1a1a2e;font-family:'Noto Sans JP',sans-serif;line-height:1.1}
+
+/* main row */
+#main-row{flex:1;min-height:0;display:flex;align-items:stretch}
+
+.side-nav{
+  flex-shrink:0;width:72px;
+  display:flex;align-items:center;justify-content:center;
+  transition:background .35s;
+}
+.side-nav-btn{
+  width:52px;height:80px;border-radius:16px;border:none;
+  font-size:26px;font-weight:900;cursor:pointer;
+  font-family:'Nunito',sans-serif;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .2s;box-shadow:0 4px 16px rgba(0,0,0,.1);
+}
+.side-nav-btn:hover{transform:scale(1.08)}
+.side-nav-btn:active{transform:scale(.95)}
+
+#emoji-area{
+  flex:1;min-width:0;min-height:0;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  position:relative;transition:background .35s;
+  padding:10px 8px 14px;gap:14px;
+}
+#emoji-display{
+  flex:1;min-height:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:clamp(160px,30vmin,300px);
+  line-height:1;
+  user-select:none;
+  transition:opacity .15s,transform .18s cubic-bezier(.34,1.56,.64,1);
+}
+#emoji-display.out{opacity:0;transform:scale(.55)}
+
+/* star group */
+#star-group{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:7px;z-index:5}
+.star-btn{
+  background:rgba(255,255,255,.92);border:none;border-radius:13px;
+  width:54px;height:42px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12);
+  transition:transform .28s cubic-bezier(.34,1.56,.64,1),background .2s;
+}
+.star-btn:hover{transform:scale(1.08)}
+.star-btn.burst{animation:starBurst .35s ease}
+.star-flag{font-size:11px;line-height:1}
+
+#nav-counter{font-size:12px;font-weight:800;color:rgba(0,0,0,.3);letter-spacing:1px;flex-shrink:0}
+
+/* lang row */
+#lang-row{display:flex;gap:14px;flex-shrink:0;width:100%;max-width:540px;justify-content:center}
+.lang-block{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;max-width:220px}
+
+.lang-btn-en{
+  width:100%;border-radius:12px;padding:10px 14px;
+  font-size:14px;font-weight:800;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  font-family:'Nunito',sans-serif;transition:all .2s;
+  background:#fff;color:#002868;border:2.5px solid #002868;
+}
+.lang-btn-en.active{
+  background:linear-gradient(135deg,#002868 0%,#BF0A30 100%);
+  color:#fff;border-color:transparent;
+  box-shadow:0 4px 16px rgba(0,40,104,.35);
+}
+.lang-btn-en:hover:not(.active){background:#f0f4ff}
+
+.lang-btn-es{
+  width:100%;border-radius:12px;padding:10px 14px;
+  font-size:14px;font-weight:800;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  font-family:'Nunito',sans-serif;transition:all .2s;
+  background:#fff;color:#AA151B;border:2.5px solid #AA151B;
+}
+.lang-btn-es.active{
+  background:linear-gradient(180deg,#AA151B 0%,#AA151B 25%,#F1BF00 25%,#F1BF00 75%,#AA151B 75%);
+  color:#1a1a1a;border-color:transparent;
+  box-shadow:0 4px 16px rgba(170,21,27,.35);
+}
+.lang-btn-es:hover:not(.active){background:#fff5f5}
+
+.lang-word{
+  font-size:clamp(20px,2.8vw,30px);font-weight:900;text-align:center;
+  display:none;animation:wordPop .22s cubic-bezier(.34,1.56,.64,1);
+}
+.lang-word.show{display:block}
+
+/* celebration */
+#celebration{
+  position:fixed;inset:0;background:rgba(0,0,0,.5);
+  display:none;align-items:center;justify-content:center;z-index:999;
+}
+</style>
+</head>
+<body>
+
+<!-- GENRE SELECT -->
+<div id="screen-top">
+  <div class="top-logo emoji">🌍</div>
+  <div class="top-title">Hola Hello!</div>
+  <div class="top-sub">英語・スペイン語・日本語 フラッシュカード<br>Google Meet で画面共有して一緒に学ぼう 🎥</div>
+  <div class="genre-grid" id="genre-grid"></div>
+</div>
+
+<!-- CARD SCREEN -->
+<div id="screen-card">
+  <div id="topbar">
+    <div id="topbar-left">
+      <button id="btn-back" onclick="goTop()">← もどる</button>
+      <span id="topbar-genre"></span>
+    </div>
+    <div id="topbar-stars">🇺🇸0 / 🇪🇸0 / 0</div>
+  </div>
+
+  <div id="jp-bar">
+    <div id="jp-badge">にほんご</div>
+    <div id="jp-word"></div>
+  </div>
+
+  <div id="main-row">
+    <div class="side-nav" id="side-left">
+      <button class="side-nav-btn" id="btn-prev" onclick="navigate(-1)">‹</button>
+    </div>
+
+    <div id="emoji-area">
+      <div id="emoji-display" class="emoji">🐶</div>
+
+      <div id="lang-row">
+        <div class="lang-block">
+          <button class="lang-btn-en" id="btn-en" onclick="toggleLang('en')">🇺🇸 English 🔊</button>
+          <div class="lang-word" id="word-en" style="color:#002868"></div>
+        </div>
+        <div class="lang-block">
+          <button class="lang-btn-es" id="btn-es" onclick="toggleLang('es')">🇪🇸 Español 🔊</button>
+          <div class="lang-word" id="word-es" style="color:#AA151B"></div>
+        </div>
+      </div>
+
+      <div id="nav-counter">1 / 30</div>
+
+      <div id="star-group">
+        <button class="star-btn" id="star-en" onclick="toggleStar('en')">
+          <svg width="24" height="24" viewBox="0 0 38 38">
+            <polygon id="star-poly-en" points="19,3 23.5,13.5 35,13.5 26,21 29,32.5 19,26 9,32.5 12,21 3,13.5 14.5,13.5" fill="none" stroke="#ccc" stroke-width="2.5" stroke-linejoin="round"/>
+          </svg>
+          <span class="star-flag emoji">🇺🇸</span>
+        </button>
+        <button class="star-btn" id="star-es" onclick="toggleStar('es')">
+          <svg width="24" height="24" viewBox="0 0 38 38">
+            <polygon id="star-poly-es" points="19,3 23.5,13.5 35,13.5 26,21 29,32.5 19,26 9,32.5 12,21 3,13.5 14.5,13.5" fill="none" stroke="#ccc" stroke-width="2.5" stroke-linejoin="round"/>
+          </svg>
+          <span class="star-flag emoji">🇪🇸</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="side-nav" id="side-right">
+      <button class="side-nav-btn" id="btn-next" onclick="navigate(1)">›</button>
+    </div>
+  </div>
+</div>
+
+<div id="celebration" onclick="if(event.target===this)this.style.display='none'">
+  <div style="background:#fff;border-radius:32px;padding:48px 52px;text-align:center;box-shadow:0 32px 80px rgba(0,0,0,.28);animation:popIn .3s ease">
+    <div style="font-size:72px" class="emoji">🎉</div>
+    <div style="font-size:28px;font-weight:900;color:#7C6FC8;margin-top:10px">ぜんぶおぼえた！</div>
+    <div style="font-size:14px;color:#999;margin-top:8px">All words learned! / ¡Todas las palabras!</div>
+    <button onclick="document.getElementById('celebration').style.display='none'"
+      style="margin-top:18px;background:#7C6FC8;color:#fff;border:none;border-radius:12px;padding:10px 28px;font-size:14px;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif">とじる ✕</button>
+  </div>
+</div>
+
+<script>
+const GENRES = [
+  {
+    id:'animals', icon:'🐾', title:'どうぶつ', titleEn:'Animals', color:'#E8604A', bg:'#FFF0EE',
+    items:[
+      {jp:'いぬ',          en:'Dog',             es:'Perro',            e:'🐶', wiki:'Dog'},
+      {jp:'ねこ',          en:'Cat',             es:'Gato',             e:'🐱', wiki:'Cat'},
+      {jp:'ぞう',          en:'Elephant',        es:'Elefante',         e:'🐘', wiki:'Elephant'},
+      {jp:'らいおん',      en:'Lion',            es:'León',             e:'🦁', wiki:'Lion'},
+      {jp:'かえる',        en:'Frog',            es:'Rana',             e:'🐸', wiki:'Frog'},
+      {jp:'ぺんぎん',      en:'Penguin',         es:'Pingüino',         e:'🐧', wiki:'Penguin'},
+      {jp:'うさぎ',        en:'Rabbit',          es:'Conejo',           e:'🐰', wiki:'Rabbit'},
+      {jp:'くま',          en:'Bear',            es:'Oso',              e:'🐻', wiki:'Bear'},
+      {jp:'きつね',        en:'Fox',             es:'Zorro',            e:'🦊', wiki:'Red fox'},
+      {jp:'いるか',        en:'Dolphin',         es:'Delfín',           e:'🐬', wiki:'Dolphin'},
+      {jp:'きりん',        en:'Giraffe',         es:'Jirafa',           e:'🦒', wiki:'Giraffe'},
+      {jp:'しまうま',      en:'Zebra',           es:'Cebra',            e:'🦓', wiki:'Zebra'},
+      {jp:'さる',          en:'Monkey',          es:'Mono',             e:'🐒', wiki:'Monkey'},
+      {jp:'とり',          en:'Bird',            es:'Pájaro',           e:'🐦', wiki:'Bird'},
+      {jp:'かめ',          en:'Turtle',          es:'Tortuga',          e:'🐢', wiki:'Turtle'},
+      {jp:'さかな',        en:'Fish',            es:'Pez',              e:'🐟', wiki:'Fish'},
+      {jp:'うし',          en:'Cow',             es:'Vaca',             e:'🐄', wiki:'Cattle'},
+      {jp:'うま',          en:'Horse',           es:'Caballo',          e:'🐴', wiki:'Horse'},
+      {jp:'ひつじ',        en:'Sheep',           es:'Oveja',            e:'🐑', wiki:'Sheep'},
+      {jp:'ぶた',          en:'Pig',             es:'Cerdo',            e:'🐷', wiki:'Pig'},
+      {jp:'にわとり',      en:'Chicken',         es:'Pollo',            e:'🐔', wiki:'Chicken'},
+      {jp:'かに',          en:'Crab',            es:'Cangrejo',         e:'🦀', wiki:'Crab'},
+      {jp:'たこ',          en:'Octopus',         es:'Pulpo',            e:'🐙', wiki:'Octopus'},
+      {jp:'くじら',        en:'Whale',           es:'Ballena',          e:'🐳', wiki:'Whale'},
+      {jp:'わし',          en:'Eagle',           es:'Águila',           e:'🦅', wiki:'Eagle'},
+      {jp:'ふくろう',      en:'Owl',             es:'Búho',             e:'🦉', wiki:'Owl'},
+      {jp:'へび',          en:'Snake',           es:'Serpiente',        e:'🐍', wiki:'Snake'},
+      {jp:'とかげ',        en:'Lizard',          es:'Lagarto',          e:'🦎', wiki:'Lizard'},
+      {jp:'りす',          en:'Squirrel',        es:'Ardilla',          e:'🐿️', wiki:'Squirrel'},
+      {jp:'ねずみ',        en:'Mouse',           es:'Ratón',            e:'🐭', wiki:'Mouse'},
+      {jp:'ぱんだ',        en:'Panda',           es:'Panda',            e:'🐼', wiki:'Giant panda'},
+      {jp:'こあら',        en:'Koala',           es:'Koala',            e:'🐨', wiki:'Koala'},
+      {jp:'とら',          en:'Tiger',           es:'Tigre',            e:'🐯', wiki:'Tiger'},
+      {jp:'かば',          en:'Hippopotamus',    es:'Hipopótamo',       e:'🦛', wiki:'Hippopotamus'},
+      {jp:'さい',          en:'Rhinoceros',      es:'Rinoceronte',      e:'🦏', wiki:'Rhinoceros'},
+      {jp:'らくだ',        en:'Camel',           es:'Camello',          e:'🐪', wiki:'Camel'},
+      {jp:'あひる',        en:'Duck',            es:'Pato',             e:'🦆', wiki:'Duck'},
+      {jp:'はくちょう',    en:'Swan',            es:'Cisne',            e:'🦢', wiki:'Swan'},
+      {jp:'くじゃく',      en:'Peacock',         es:'Pavo real',        e:'🦚', wiki:'Peafowl'},
+      {jp:'おうむ',        en:'Parrot',          es:'Loro',             e:'🦜', wiki:'Parrot'},
+      {jp:'ふらみんご',    en:'Flamingo',        es:'Flamenco',         e:'🦩', wiki:'Flamingo'},
+      {jp:'つる',          en:'Crane',           es:'Grulla',           e:'🦤', wiki:'Crane (bird)'},
+      {jp:'はち',          en:'Bee',             es:'Abeja',            e:'🐝', wiki:'Bee'},
+      {jp:'ちょうちょ',    en:'Butterfly',       es:'Mariposa',         e:'🦋', wiki:'Butterfly'},
+      {jp:'あり',          en:'Ant',             es:'Hormiga',          e:'🐜', wiki:'Ant'},
+      {jp:'かたつむり',    en:'Snail',           es:'Caracol',          e:'🐌', wiki:'Snail'},
+      {jp:'かぶとむし',    en:'Beetle',          es:'Escarabajo',       e:'🪲', wiki:'Beetle'},
+      {jp:'てんとうむし',  en:'Ladybug',         es:'Mariquita',        e:'🐞', wiki:'Ladybird beetle'},
+      {jp:'くも',          en:'Spider',          es:'Araña',            e:'🕷️', wiki:'Spider'},
+      {jp:'さそり',        en:'Scorpion',        es:'Escorpión',        e:'🦂', wiki:'Scorpion'},
+      {jp:'くらげ',        en:'Jellyfish',       es:'Medusa',           e:'🪼', wiki:'Jellyfish'},
+      {jp:'かい',          en:'Shellfish',       es:'Marisco',          e:'🐚', wiki:'Shellfish'},
+      {jp:'えび',          en:'Shrimp',          es:'Camarón',          e:'🦐', wiki:'Shrimp'},
+      {jp:'いか',          en:'Squid',           es:'Calamar',          e:'🦑', wiki:'Squid'},
+      {jp:'さめ',          en:'Shark',           es:'Tiburón',          e:'🦈', wiki:'Shark'},
+      {jp:'ロブスター',    en:'Lobster',         es:'Langosta',         e:'🦞', wiki:'Lobster'},
+      {jp:'あざらし',      en:'Seal',            es:'Foca',             e:'🦭', wiki:'Seal (animal)'},
+      {jp:'かもめ',        en:'Seagull',         es:'Gaviota',          e:'🐦', wiki:'Gull'},
+      {jp:'たぬき',        en:'Raccoon dog',     es:'Perro mapache',    e:'🦝', wiki:'Raccoon dog'},
+      {jp:'しか',          en:'Deer',            es:'Ciervo',           e:'🦌', wiki:'Deer'},
+      {jp:'いのしし',      en:'Boar',            es:'Jabalí',           e:'🐗', wiki:'Wild boar'},
+      {jp:'やぎ',          en:'Goat',            es:'Cabra',            e:'🐐', wiki:'Goat'},
+      {jp:'ハムスター',    en:'Hamster',         es:'Hámster',          e:'🐹', wiki:'Hamster'},
+      {jp:'ハリネズミ',    en:'Hedgehog',        es:'Erizo',            e:'🦔', wiki:'Hedgehog'},
+      {jp:'こうもり',      en:'Bat',             es:'Murciélago',       e:'🦇', wiki:'Bat'},
+      {jp:'ごりら',        en:'Gorilla',         es:'Gorila',           e:'🦍', wiki:'Gorilla'},
+      {jp:'おらんうーたん', en:'Orangutan',      es:'Orangután',        e:'🦧', wiki:'Orangutan'},
+      {jp:'かわうそ',      en:'Otter',           es:'Nutria',           e:'🦦', wiki:'Otter'},
+      {jp:'ラマ',          en:'Llama',           es:'Llama',            e:'🦙', wiki:'Llama'},
+      {jp:'バイソン',      en:'Bison',           es:'Bisonte',          e:'🦬', wiki:'Bison'},
+      {jp:'カンガルー',    en:'Kangaroo',        es:'Canguro',          e:'🦘', wiki:'Kangaroo'},
+      {jp:'ワニ',          en:'Crocodile',       es:'Cocodrilo',        e:'🐊', wiki:'Crocodile'},
+      {jp:'タツノオトシゴ', en:'Seahorse',       es:'Caballito de mar', e:'🦭', wiki:'Seahorse'},
+      {jp:'まぐろ',        en:'Tuna',            es:'Atún',             e:'🐟', wiki:'Tuna'},
+      {jp:'フグ',          en:'Pufferfish',      es:'Pez globo',        e:'🐡', wiki:'Pufferfish'},
+      {jp:'うに',          en:'Sea Urchin',      es:'Erizo de mar',     e:'🦔', wiki:'Sea urchin'},
+      {jp:'ひとで',        en:'Starfish',        es:'Estrella de mar',  e:'🌟', wiki:'Starfish'},
+      {jp:'こい',          en:'Carp',            es:'Carpa',            e:'🐠', wiki:'Carp'},
+      {jp:'マンタ',        en:'Manta Ray',       es:'Manta raya',       e:'🐟', wiki:'Manta ray'},
+      {jp:'アンコウ',      en:'Anglerfish',      es:'Rape',             e:'🐟', wiki:'Anglerfish'},
+      {jp:'ミミズ',        en:'Earthworm',       es:'Lombriz',          e:'🪱', wiki:'Earthworm'},
+      {jp:'か',            en:'Mosquito',        es:'Mosquito',         e:'🦟', wiki:'Mosquito'},
+      {jp:'ハエ',          en:'Fly',             es:'Mosca',            e:'🪰', wiki:'Fly'},
+      {jp:'とんぼ',        en:'Dragonfly',       es:'Libélula',         e:'🫧', wiki:'Dragonfly'},
+      {jp:'セミ',          en:'Cicada',          es:'Cigarra',          e:'🎶', wiki:'Cicada'},
+      {jp:'こおろぎ',      en:'Cricket',         es:'Grillo',           e:'🦗', wiki:'Cricket (insect)'},
+      {jp:'バッタ',        en:'Grasshopper',     es:'Saltamontes',      e:'🌿', wiki:'Grasshopper'},
+      {jp:'おかめいんこ',  en:'Cockatoo',        es:'Cacatúa',          e:'🦜', wiki:'Cockatoo'},
+      {jp:'スカンク',      en:'Skunk',           es:'Mofeta',           e:'🦨', wiki:'Skunk'},
+      {jp:'ラッコ',        en:'Sea Otter',       es:'Nutria marina',    e:'🦦', wiki:'Sea otter'},
+      {jp:'ホタル',        en:'Firefly',         es:'Luciérnaga',       e:'🌟', wiki:'Firefly'},
+      {jp:'たい',          en:'Sea Bream',       es:'Besugo',           e:'🐠', wiki:'Sparidae'},
+    ]
+  },
+  {
+    id:'food', icon:'🍎', title:'たべもの', titleEn:'Food', color:'#2EAA60', bg:'#EDFFF5',
+    items:[
+      {jp:'りんご',        en:'Apple',           es:'Manzana',          e:'🍎', wiki:'Apple'},
+      {jp:'バナナ',        en:'Banana',          es:'Plátano',          e:'🍌', wiki:'Banana'},
+      {jp:'いちご',        en:'Strawberry',      es:'Fresa',            e:'🍓', wiki:'Strawberry'},
+      {jp:'ぶどう',        en:'Grape',           es:'Uva',              e:'🍇', wiki:'Grape'},
+      {jp:'みかん',        en:'Orange',          es:'Naranja',          e:'🍊', wiki:'Orange (fruit)'},
+      {jp:'もも',          en:'Peach',           es:'Melocotón',        e:'🍑', wiki:'Peach'},
+      {jp:'すいか',        en:'Watermelon',      es:'Sandía',           e:'🍉', wiki:'Watermelon'},
+      {jp:'メロン',        en:'Melon',           es:'Melón',            e:'🍈', wiki:'Melon'},
+      {jp:'パイナップル',  en:'Pineapple',       es:'Piña',             e:'🍍', wiki:'Pineapple'},
+      {jp:'マンゴー',      en:'Mango',           es:'Mango',            e:'🥭', wiki:'Mango'},
+      {jp:'キウイ',        en:'Kiwi',            es:'Kiwi',             e:'🥝', wiki:'Kiwifruit'},
+      {jp:'さくらんぼ',    en:'Cherry',          es:'Cereza',           e:'🍒', wiki:'Cherry'},
+      {jp:'レモン',        en:'Lemon',           es:'Limón',            e:'🍋', wiki:'Lemon'},
+      {jp:'なし',          en:'Pear',            es:'Pera',             e:'🍐', wiki:'Pear'},
+      {jp:'にんじん',      en:'Carrot',          es:'Zanahoria',        e:'🥕', wiki:'Carrot'},
+      {jp:'トマト',        en:'Tomato',          es:'Tomate',           e:'🍅', wiki:'Tomato'},
+      {jp:'きゅうり',      en:'Cucumber',        es:'Pepino',           e:'🥒', wiki:'Cucumber'},
+      {jp:'ブロッコリー',  en:'Broccoli',        es:'Brócoli',          e:'🥦', wiki:'Broccoli'},
+      {jp:'たまねぎ',      en:'Onion',           es:'Cebolla',          e:'🧅', wiki:'Onion'},
+      {jp:'じゃがいも',    en:'Potato',          es:'Patata',           e:'🥔', wiki:'Potato'},
+      {jp:'とうもろこし',  en:'Corn',            es:'Maíz',             e:'🌽', wiki:'Maize'},
+      {jp:'なす',          en:'Eggplant',        es:'Berenjena',        e:'🍆', wiki:'Eggplant'},
+      {jp:'ピーマン',      en:'Pepper',          es:'Pimiento',         e:'🫑', wiki:'Bell pepper'},
+      {jp:'ほうれんそう',  en:'Spinach',         es:'Espinaca',         e:'🥬', wiki:'Spinach'},
+      {jp:'キャベツ',      en:'Cabbage',         es:'Col',              e:'🥬', wiki:'Cabbage'},
+      {jp:'レタス',        en:'Lettuce',         es:'Lechuga',          e:'🥗', wiki:'Lettuce'},
+      {jp:'かぼちゃ',      en:'Pumpkin',         es:'Calabaza',         e:'🎃', wiki:'Pumpkin'},
+      {jp:'さつまいも',    en:'Sweet Potato',    es:'Boniato',          e:'🍠', wiki:'Sweet potato'},
+      {jp:'アボカド',      en:'Avocado',         es:'Aguacate',         e:'🥑', wiki:'Avocado'},
+      {jp:'チェリートマト', en:'Cherry Tomato',  es:'Tomate cherry',    e:'🍒', wiki:'Cherry tomato'},
+      {jp:'すもも',        en:'Plum',            es:'Ciruela',          e:'🫐', wiki:'Plum'},
+      {jp:'ブルーベリー',  en:'Blueberry',       es:'Arándano',         e:'🫐', wiki:'Blueberry'},
+      {jp:'ラズベリー',    en:'Raspberry',       es:'Frambuesa',        e:'🍓', wiki:'Raspberry'},
+      {jp:'ライム',        en:'Lime',            es:'Lima',             e:'🍋', wiki:'Lime (fruit)'},
+      {jp:'グレープフルーツ',en:'Grapefruit',    es:'Pomelo',           e:'🍊', wiki:'Grapefruit'},
+      {jp:'ドリアン',      en:'Durian',          es:'Durián',           e:'🍈', wiki:'Durian'},
+      {jp:'ザクロ',        en:'Pomegranate',     es:'Granada',          e:'🍎', wiki:'Pomegranate'},
+      {jp:'いちじく',      en:'Fig',             es:'Higo',             e:'🍐', wiki:'Common fig'},
+      {jp:'パパイヤ',      en:'Papaya',          es:'Papaya',           e:'🥭', wiki:'Papaya'},
+      {jp:'ライチ',        en:'Lychee',          es:'Lichi',            e:'🍒', wiki:'Lychee'},
+      {jp:'コーヒー',      en:'Coffee',          es:'Café',             e:'☕', wiki:'Coffee'},
+      {jp:'おちゃ',        en:'Tea',             es:'Té',               e:'🍵', wiki:'Tea'},
+      {jp:'ジュース',      en:'Juice',           es:'Zumo',             e:'🧃', wiki:'Juice'},
+      {jp:'ミルク',        en:'Milk',            es:'Leche',            e:'🥛', wiki:'Milk'},
+      {jp:'みず',          en:'Water',           es:'Agua',             e:'💧', wiki:'Water'},
+      {jp:'パン',          en:'Bread',           es:'Pan',              e:'🍞', wiki:'Bread'},
+      {jp:'ごはん',        en:'Rice',            es:'Arroz',            e:'🍚', wiki:'Rice'},
+      {jp:'たまご',        en:'Egg',             es:'Huevo',            e:'🥚', wiki:'Egg (food)'},
+      {jp:'バター',        en:'Butter',          es:'Mantequilla',      e:'🧈', wiki:'Butter'},
+      {jp:'チーズ',        en:'Cheese',          es:'Queso',            e:'🧀', wiki:'Cheese'},
+      {jp:'ヨーグルト',    en:'Yogurt',          es:'Yogur',            e:'🥛', wiki:'Yogurt'},
+      {jp:'アイスクリーム', en:'Ice Cream',      es:'Helado',           e:'🍦', wiki:'Ice cream'},
+      {jp:'ケーキ',        en:'Cake',            es:'Pastel',           e:'🎂', wiki:'Cake'},
+      {jp:'クッキー',      en:'Cookie',          es:'Galleta',          e:'🍪', wiki:'Cookie'},
+      {jp:'チョコレート',  en:'Chocolate',       es:'Chocolate',        e:'🍫', wiki:'Chocolate'},
+      {jp:'キャンディー',  en:'Candy',           es:'Caramelo',         e:'🍬', wiki:'Candy'},
+      {jp:'ポップコーン',  en:'Popcorn',         es:'Palomitas',        e:'🍿', wiki:'Popcorn'},
+      {jp:'ピザ',          en:'Pizza',           es:'Pizza',            e:'🍕', wiki:'Pizza'},
+      {jp:'ハンバーガー',  en:'Hamburger',       es:'Hamburguesa',      e:'🍔', wiki:'Hamburger'},
+      {jp:'ホットドッグ',  en:'Hot Dog',         es:'Perrito caliente', e:'🌭', wiki:'Hot dog'},
+      {jp:'サンドイッチ',  en:'Sandwich',        es:'Sándwich',         e:'🥪', wiki:'Sandwich'},
+      {jp:'タコス',        en:'Taco',            es:'Taco',             e:'🌮', wiki:'Taco'},
+      {jp:'ブリトー',      en:'Burrito',         es:'Burrito',          e:'🌯', wiki:'Burrito'},
+      {jp:'すし',          en:'Sushi',           es:'Sushi',            e:'🍱', wiki:'Sushi'},
+      {jp:'ラーメン',      en:'Ramen',           es:'Ramen',            e:'🍜', wiki:'Ramen'},
+      {jp:'スパゲッティ',  en:'Spaghetti',       es:'Espagueti',        e:'🍝', wiki:'Spaghetti'},
+      {jp:'カレー',        en:'Curry',           es:'Curry',            e:'🍛', wiki:'Curry'},
+      {jp:'シチュー',      en:'Stew',            es:'Estofado',         e:'🍲', wiki:'Stew'},
+      {jp:'サラダ',        en:'Salad',           es:'Ensalada',         e:'🥗', wiki:'Salad'},
+      {jp:'スープ',        en:'Soup',            es:'Sopa',             e:'🍜', wiki:'Soup'},
+      {jp:'フライドポテト', en:'French Fries',   es:'Patatas fritas',   e:'🍟', wiki:'French fries'},
+      {jp:'からあげ',      en:'Fried Chicken',   es:'Pollo frito',      e:'🍗', wiki:'Fried chicken'},
+      {jp:'ステーキ',      en:'Steak',           es:'Filete',           e:'🥩', wiki:'Steak'},
+      {jp:'にく',          en:'Meat',            es:'Carne',            e:'🥩', wiki:'Meat'},
+      {jp:'さしみ',        en:'Sashimi',         es:'Sashimi',          e:'🐟', wiki:'Sashimi'},
+      {jp:'てんぷら',      en:'Tempura',         es:'Tempura',          e:'🍤', wiki:'Tempura'},
+      {jp:'おにぎり',      en:'Rice Ball',       es:'Bola de arroz',    e:'🍙', wiki:'Onigiri'},
+      {jp:'たこやき',      en:'Takoyaki',        es:'Takoyaki',         e:'🐙', wiki:'Takoyaki'},
+      {jp:'やきそば',      en:'Yakisoba',        es:'Yakisoba',         e:'🍜', wiki:'Yakisoba'},
+      {jp:'みそしる',      en:'Miso Soup',       es:'Sopa miso',        e:'🍲', wiki:'Miso soup'},
+      {jp:'とうふ',        en:'Tofu',            es:'Tofu',             e:'🫙', wiki:'Tofu'},
+      {jp:'きのこ',        en:'Mushroom',        es:'Champiñón',        e:'🍄', wiki:'Mushroom'},
+      {jp:'にんにく',      en:'Garlic',          es:'Ajo',              e:'🧄', wiki:'Garlic'},
+      {jp:'しょうが',      en:'Ginger',          es:'Jengibre',         e:'🌿', wiki:'Ginger'},
+      {jp:'しお',          en:'Salt',            es:'Sal',              e:'🧂', wiki:'Salt'},
+      {jp:'さとう',        en:'Sugar',           es:'Azúcar',           e:'🍬', wiki:'Sugar'},
+      {jp:'はちみつ',      en:'Honey',           es:'Miel',             e:'🍯', wiki:'Honey'},
+      {jp:'しょうゆ',      en:'Soy Sauce',       es:'Salsa de soja',    e:'🍶', wiki:'Soy sauce'},
+      {jp:'ケチャップ',    en:'Ketchup',         es:'Kétchup',          e:'🍅', wiki:'Ketchup'},
+      {jp:'マヨネーズ',    en:'Mayonnaise',      es:'Mayonesa',         e:'🫙', wiki:'Mayonnaise'},
+      {jp:'ジャム',        en:'Jam',             es:'Mermelada',        e:'🍓', wiki:'Fruit preserves'},
+      {jp:'ナッツ',        en:'Nut',             es:'Nuez',             e:'🥜', wiki:'Nut (fruit)'},
+      {jp:'ピーナッツ',    en:'Peanut',          es:'Cacahuete',        e:'🥜', wiki:'Peanut'},
+      {jp:'アーモンド',    en:'Almond',          es:'Almendra',         e:'🌰', wiki:'Almond'},
+      {jp:'クルミ',        en:'Walnut',          es:'Nuez',             e:'🌰', wiki:'Walnut'},
+      {jp:'ごま',          en:'Sesame',          es:'Sésamo',           e:'🌾', wiki:'Sesame'},
+      {jp:'こむぎこ',      en:'Flour',           es:'Harina',           e:'🌾', wiki:'Flour'},
+    ]
+  }
+];
+
+let gId=null, idx=0, langState={en:false,es:false};
+const LRN={animals:{en:new Set(),es:new Set()},food:{en:new Set(),es:new Set()}};
+const G=()=>GENRES.find(g=>g.id===gId), IT=()=>G().items, CUR=()=>IT()[idx];
+const LDen=()=>LRN[gId].en, LDes=()=>LRN[gId].es;
+
+function buildTop(){
+  const grid=document.getElementById('genre-grid'); grid.innerHTML='';
+  GENRES.forEach(g=>{
+    const enL=LRN[g.id].en.size, esL=LRN[g.id].es.size, tot=g.items.length;
+    const pEn=tot?Math.round(enL/tot*100):0, pEs=tot?Math.round(esL/tot*100):0;
+    const c=document.createElement('div'); c.className='genre-card';
+    c.innerHTML=`
+      <div class="gc-bar" style="background:${g.color}"></div>
+      <div class="gc-icon emoji">${g.icon}</div>
+      <div class="gc-name" style="color:${g.color}">${g.title} <span style="font-size:12px;color:#bbb;font-weight:700">/ ${g.titleEn}</span></div>
+      <div class="gc-cnt">${tot}語</div>
+      <div class="prog-label"><span style="color:#002868">🇺🇸 English</span><span style="color:#002868">${enL}/${tot}（${pEn}%）</span></div>
+      <div class="prog-bg"><div class="prog-fill" style="width:${pEn}%;background:linear-gradient(90deg,#002868,#BF0A30)"></div></div>
+      <div class="prog-label"><span style="color:#AA151B">🇪🇸 Español</span><span style="color:#AA151B">${esL}/${tot}（${pEs}%）</span></div>
+      <div class="prog-bg"><div class="prog-fill" style="width:${pEs}%;background:linear-gradient(90deg,#AA151B,#F1BF00)"></div></div>
+      <button class="start-btn" style="background:${g.color};color:#fff" onclick="startCard('${g.id}')">▶ スタート</button>`;
+    grid.appendChild(c);
+  });
+}
+
+function startCard(genreId){
+  gId=genreId; idx=0; langState={en:false,es:false};
+  const g=G();
+  document.getElementById('screen-top').style.display='none';
+  document.getElementById('screen-card').style.display='flex';
+  document.getElementById('topbar-genre').textContent=g.icon+' '+g.title;
+  renderCard();
+}
+function goTop(){
+  document.getElementById('screen-card').style.display='none';
+  document.getElementById('screen-top').style.display='flex';
+  buildTop();
+}
+function navigate(d){ idx=(idx+d+IT().length)%IT().length; langState={en:false,es:false}; renderCard(); }
+
+function renderCard(){
+  const g=G(), a=CUR(), c=g.color;
+  document.getElementById('topbar').style.background=c;
+  updateStarCount();
+  document.getElementById('jp-bar').style.background=g.bg;
+  document.getElementById('jp-badge').style.background=c;
+  document.getElementById('jp-word').textContent=a.jp;
+
+  const em=document.getElementById('emoji-display');
+  em.classList.add('out');
+
+  // Wikipedia API で画像取得
+  const imgCache = window._imgCache || (window._imgCache = {});
+  const key = a.wiki || a.en;
+
+  function showImage(url){
+    em.innerHTML = url
+      ? `<img src="${url}" alt="${a.jp}" style="max-width:100%;max-height:100%;object-fit:contain;border-radius:16px;filter:drop-shadow(0 8px 24px rgba(0,0,0,.15))">`
+      : `<span style="font-size:clamp(140px,28vmin,260px);line-height:1">${a.e}</span>`;
+    em.classList.remove('out');
+  }
+
+  if(imgCache[key] !== undefined){
+    showImage(imgCache[key]);
+  } else {
+    // フォールバック表示しながら非同期取得
+    em.innerHTML = `<span style="font-size:clamp(140px,28vmin,260px);line-height:1">${a.e}</span>`;
+    em.classList.remove('out');
+    const title = encodeURIComponent(key);
+    fetch(`https://en.wikipedia.org/w/api.php?action=query&titles=${title}&prop=pageimages&piprop=thumbnail&pithumbsize=600&pilimit=1&format=json&origin=*`)
+      .then(r=>r.json())
+      .then(data=>{
+        const pages = data.query.pages;
+        const page = pages[Object.keys(pages)[0]];
+        const url = page?.thumbnail?.source || null;
+        imgCache[key] = url;
+        // まだ同じカードを表示中なら更新
+        if(CUR().wiki===a.wiki && CUR().en===a.en){
+          em.classList.add('out');
+          setTimeout(()=>showImage(url), 150);
+        }
+      })
+      .catch(()=>{ imgCache[key]=null; });
+  }
+
+  document.getElementById('emoji-area').style.background=g.bg;
+  document.getElementById('side-left').style.background=g.bg;
+  document.getElementById('side-right').style.background=g.bg;
+
+  ['prev','next'].forEach(d=>{
+    const b=document.getElementById('btn-'+d);
+    b.style.background=c+'22'; b.style.color=c; b.style.border=`2.5px solid ${c}55`;
+    b.onmouseenter=()=>{b.style.background=c;b.style.color='#fff';b.style.border=`2.5px solid ${c}`};
+    b.onmouseleave=()=>{b.style.background=c+'22';b.style.color=c;b.style.border=`2.5px solid ${c}55`};
+  });
+
+  document.getElementById('btn-en').classList.remove('active');
+  document.getElementById('btn-es').classList.remove('active');
+  document.getElementById('btn-en').innerHTML='🇺🇸 English 🔊';
+  document.getElementById('btn-es').innerHTML='🇪🇸 Español 🔊';
+  document.getElementById('word-en').classList.remove('show');
+  document.getElementById('word-es').classList.remove('show');
+  document.getElementById('nav-counter').textContent=`${idx+1} / ${IT().length}`;
+  updateStars();
+}
+
+function toggleStar(l){
+  const btn=document.getElementById('star-'+l);
+  btn.classList.add('burst');
+  btn.addEventListener('animationend',()=>btn.classList.remove('burst'),{once:true});
+  const ld=l==='en'?LDen():LDes();
+  if(ld.has(idx)) ld.delete(idx);
+  else{
+    ld.add(idx);
+    if(LDen().size===IT().length&&LDes().size===IT().length){
+      setTimeout(()=>{
+        const el=document.getElementById('celebration');
+        el.style.display='flex';
+        setTimeout(()=>el.style.display='none',3500);
+      },300);
+    }
+  }
+  updateStars(); updateStarCount();
+}
+function updateStars(){
+  [['en',LDen()],['es',LDes()]].forEach(([l,ld])=>{
+    const isL=ld.has(idx);
+    document.getElementById('star-poly-'+l).setAttribute('fill',  isL?'#FDCB2E':'none');
+    document.getElementById('star-poly-'+l).setAttribute('stroke',isL?'#D4A800':'#ccc');
+    document.getElementById('star-'+l).style.background=isL?'rgba(253,203,46,.2)':'rgba(255,255,255,.92)';
+  });
+}
+function updateStarCount(){
+  document.getElementById('topbar-stars').textContent=`🇺🇸${LDen().size} / 🇪🇸${LDes().size} / ${IT().length}`;
+}
+
+function toggleLang(l){
+  langState[l]=!langState[l];
+  const a=CUR(), text=l==='en'?a.en:a.es;
+  if(langState[l]) speak(text,l);
+  const btn=document.getElementById('btn-'+l), word=document.getElementById('word-'+l);
+  if(langState[l]){
+    btn.classList.add('active');
+    btn.innerHTML=(l==='en'?'🇺🇸 English':'🇪🇸 Español')+' 🔼';
+    word.textContent=text; word.classList.add('show');
+  } else {
+    btn.classList.remove('active');
+    btn.innerHTML=(l==='en'?'🇺🇸 English':'🇪🇸 Español')+' 🔊';
+    word.classList.remove('show');
+  }
+}
+function speak(text,l){
+  if(!window.speechSynthesis)return;
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang=l==='en'?'en-US':'es-ES'; u.rate=0.82; u.pitch=1.1;
+  window.speechSynthesis.speak(u);
+}
+
+document.addEventListener('keydown',e=>{
+  if(document.getElementById('screen-card').style.display==='none')return;
+  if(e.key==='ArrowRight') navigate(1);
+  if(e.key==='ArrowLeft')  navigate(-1);
+  if(e.key==='e'||e.key==='E') toggleLang('en');
+  if(e.key==='s'||e.key==='S') toggleLang('es');
+});
+
+buildTop();
+</script>
+</body>
+</html>
